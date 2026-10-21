@@ -41,4 +41,12 @@ public final class XpCalculator {
         return 1;
     }
 
+    public static long xpRemaining(long currentXp, int targetLevel){
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    public static double percentComplete(long currentXp, int targetLevel){
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
 }
