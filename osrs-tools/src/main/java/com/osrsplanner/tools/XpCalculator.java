@@ -41,12 +41,30 @@ public final class XpCalculator {
         return 1;
     }
 
+    //XP still needed to reach target level. Returns 0 if the player is already at or past it
     public static long xpRemaining(long currentXp, int targetLevel){
-        throw new UnsupportedOperationException("Not implemented yet");
+        requireNonNegative(currentXp);
+        long needed = xpForLevel(targetLevel);
+        return Math.max(0, needed - currentXp);
     }
 
+    /**
+     * progress towards the target level as a % from 0 - 100,
+     * compared against the total xp needed for that level
+     */
     public static double percentComplete(long currentXp, int targetLevel){
-        throw new UnsupportedOperationException("Not implemented yet");
+        requireNonNegative(currentXp);
+        long needed = xpForLevel(targetLevel);
+        if(needed == 0 || currentXp >= needed){
+            return 100.0;
+        }
+        return currentXp * 100/needed;
+    }
+
+    private static void requireNonNegative(long xp){
+        if (xp < 0) {
+            throw new IllegalArgumentException("XP cant be negative but was "+xp);
+        }
     }
 
 }
