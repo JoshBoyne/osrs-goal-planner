@@ -1,4 +1,6 @@
 package backend.entity;
 
-public class GoalType {
+public enum GoalType {
+    SKILL,
+    ITEM
 }
