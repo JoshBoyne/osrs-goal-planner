@@ -7,6 +7,11 @@ import backend.entity.GoalType;
 import backend.exception.GoalNotFoundException;
 import backend.exception.InvalidGoalException;
 import backend.repository.GoalRepository;
+import com.osrsplanner.tools.GoalProgressCalculator;
+import com.osrsplanner.tools.HiscoresException;
+import com.osrsplanner.tools.HiscoresSource;
+import com.osrsplanner.tools.PlayerStats;
+import com.osrsplanner.tools.SkillProgress;
 import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Service;
@@ -21,9 +26,11 @@ public class GoalService {
             "farming", "runecraft", "hunter", "construction");
 
     private final GoalRepository repository;
+    private final HiscoresSource hiscores;
 
-    public GoalService(GoalRepository repository) {
+    public GoalService(GoalRepository repository, HiscoresSource hiscores) {
         this.repository = repository;
+        this.hiscores = hiscores;
     }
 
     @Transactional(readOnly = true)
@@ -58,6 +65,22 @@ public class GoalService {
         repository.deleteById(id);
     }
 
+    //how far a given player is from this goal - using the osrs-tools library
+    @Transactional(readOnly = true)
+    public SkillProgress progress(Long id, String player) {
+        Goal goal = getGoal(id);
+        if (goal.getType() != GoalType.SKILL) {
+            throw new InvalidGoalException("Progress is only available for skill goals right now");
+        }
+        PlayerStats stats = hiscores.fetch(player);
+        try {
+            return GoalProgressCalculator.skillProgress(
+                    stats, goal.getTarget(), goal.getTargetValue(), goal.getXpPerHour());
+        } catch (IllegalArgumentException e) {
+            throw new HiscoresException("The hiscores have no data for skill " + goal.getTarget(), e);
+        }
+    }
+
     private Goal getGoal(Long id) {
         return repository.findById(id).orElseThrow(() -> new GoalNotFoundException(id));
     }
@@ -72,6 +95,7 @@ public class GoalService {
         goal.setCompleted(Boolean.TRUE.equals(request.completed()));
     }
 
+    //rules that depend on more than just one field so annotations cant express them
     private void validate(GoalRequest request) {
         if (request.type() == GoalType.SKILL) {
             if (!SKILLS.contains(request.target().trim().toLowerCase())) {

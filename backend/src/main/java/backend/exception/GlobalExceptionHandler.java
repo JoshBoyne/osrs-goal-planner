@@ -1,5 +1,7 @@
 package backend.exception;
 
+import com.osrsplanner.tools.HiscoresException;
+import com.osrsplanner.tools.PlayerNotFoundException;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,11 +13,25 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(GoalNotFoundException.class)
     public ResponseEntity<Map<String, String>> handleNotFound(GoalNotFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", ex.getMessage()));
+        return error(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
     @ExceptionHandler(InvalidGoalException.class)
     public ResponseEntity<Map<String, String>> handleInvalid(InvalidGoalException ex) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", ex.getMessage()));
+        return error(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(PlayerNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handlePlayerNotFound(PlayerNotFoundException ex) {
+        return error(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(HiscoresException.class)
+    public ResponseEntity<Map<String, String>> handleHiscoresDown(HiscoresException ex) {
+        return error(HttpStatus.BAD_GATEWAY, "The OSRS hiscores are unavailable right now");
+    }
+
+    private ResponseEntity<Map<String, String>> error(HttpStatus status, String message) {
+        return ResponseEntity.status(status).body(Map.of("error", message));
     }
 }
