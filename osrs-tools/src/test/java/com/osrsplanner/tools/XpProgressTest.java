@@ -78,4 +78,10 @@ class XpProgressTest {
         assertThatThrownBy(() -> XpCalculator.percentComplete(0, 100))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void percentComplete_keepsDecimalPlaces() {
+        // 83 / 4470 = 1.857%, which integer division would round down to 1
+        assertThat(XpCalculator.percentComplete(83, 20)).isCloseTo(1.857, within(0.001));
+    }
 }

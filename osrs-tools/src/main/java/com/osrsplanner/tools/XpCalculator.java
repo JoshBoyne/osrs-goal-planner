@@ -58,7 +58,7 @@ public final class XpCalculator {
         if(needed == 0 || currentXp >= needed){
             return 100.0;
         }
-        return currentXp * 100/needed;
+        return currentXp * 100.0 / needed;
     }
 
     private static void requireNonNegative(long xp){
