@@ -1,12 +1,10 @@
 import Badge from 'react-bootstrap/Badge';
+import Button from 'react-bootstrap/Button';
 import Card from 'react-bootstrap/Card';
+import { Link } from 'react-router-dom';
+import { describeGoal } from '../utils/describeGoal.js';
 
-export default function GoalCard({ goal }) {
-    const target =
-        goal.type === 'SKILL'
-            ? `${goal.target} level ${goal.targetValue}`
-            : `${goal.target} x${goal.targetValue}`;
-
+export default function GoalCard({ goal, onDelete }) {
     return (
         <Card className="h-100 shadow-sm">
             <Card.Body>
@@ -16,7 +14,7 @@ export default function GoalCard({ goal }) {
                     </Badge>
                     {goal.completed && <Badge bg="success">Completed</Badge>}
                 </div>
-                <Card.Title>{target}</Card.Title>
+                <Card.Title>{describeGoal(goal)}</Card.Title>
                 {goal.xpPerHour && (
                     <Card.Subtitle className="text-muted mb-2">
                         {goal.xpPerHour.toLocaleString()} XP per hour
@@ -24,6 +22,14 @@ export default function GoalCard({ goal }) {
                 )}
                 {goal.notes && <Card.Text>{goal.notes}</Card.Text>}
             </Card.Body>
+            <Card.Footer className="bg-transparent d-flex gap-2">
+                <Button as={Link} to={`/goals/${goal.id}/edit`} size="sm" variant="outline-primary">
+                    Edit
+                </Button>
+                <Button size="sm" variant="outline-danger" onClick={() => onDelete(goal)}>
+                    Delete
+                </Button>
+            </Card.Footer>
         </Card>
     );
 }
