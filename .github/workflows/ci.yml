@@ -1,18 +1,17 @@
-name: CI
+name: CI/CD
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
   build-test:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
@@ -20,3 +19,53 @@ jobs:
 
       - name: Build and test
         run: mvn --batch-mode verify
+
+      - name: Upload backend jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-jar
+          path: backend/target/backend-0.0.1-SNAPSHOT.jar
+
+  deploy:
+    needs: build-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+      AWS_DEFAULT_REGION: us-east-1
+      EB_BUCKET: ${{ secrets.EB_BUCKET }}
+      EB_APP: osrs-goal-planner
+      EB_ENV: osrs-goal-planner-env
+      APP_URL: http://osrs-goal-planner-env.eba-83vxcqkc.us-east-1.elasticbeanstalk.com
+    steps:
+      - name: Download backend jar
+        uses: actions/download-artifact@v4
+        with:
+          name: backend-jar
+
+      - name: Deploy to Elastic Beanstalk
+        run: |
+          VERSION="${GITHUB_SHA::8}-${GITHUB_RUN_NUMBER}"
+          KEY="$EB_APP/$VERSION.jar"
+
+          aws s3 cp backend-0.0.1-SNAPSHOT.jar "s3://$EB_BUCKET/$KEY"
+
+          aws elasticbeanstalk create-application-version \
+            --application-name "$EB_APP" \
+            --version-label "$VERSION" \
+            --source-bundle S3Bucket="$EB_BUCKET",S3Key="$KEY"
+
+          aws elasticbeanstalk update-environment \
+            --environment-name "$EB_ENV" \
+            --version-label "$VERSION"
+
+          aws elasticbeanstalk wait environment-updated \
+            --environment-names "$EB_ENV"
+
+      - name: Smoke test
+        run: |
+          curl --fail --silent --show-error \
+            --retry 10 --retry-delay 15 --retry-connrefused \
+            "$APP_URL/actuator/health"
