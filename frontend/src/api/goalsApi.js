@@ -1,23 +1,41 @@
+import { getAuthHeader } from './auth.js';
+
 const BASE_URL = import.meta.env.VITE_API_URL;
 
 async function request(path, options = {}) {
-    const response = await fetch(`${BASE_URL}${path}`, {
-        headers: { 'Content-Type': 'application/json' },
-        ...options,
-    });
-
-    if (response.status === 204) {
-        return null;
+    const headers = { ...options.headers };
+    if (options.body) {
+        headers['Content-Type'] = 'application/json';
+    }
+    const auth = getAuthHeader();
+    if (auth) {
+        headers.Authorization = auth;
     }
 
-    const data = await response.json().catch(() => null);
+    let response;
+    try {
+        response = await fetch(`${BASE_URL}${path}`, { ...options, headers });
+    } catch {
+        throw new Error('Could not reach the server');
+    }
 
+    if (response.status === 401) {
+        throw new Error('You must be logged in to do that');
+    }
     if (!response.ok) {
-        const error = new Error(data?.error || data?.detail || `Request failed (${response.status})`);
-        error.status = response.status;
-        throw error;
+        let message = `Request failed (${response.status})`;
+        try {
+            const body = await response.json();
+            if (body.error) {
+                message = body.error;
+            }
+        } catch {
+            // no JSON body, keep the default message
+        }
+        throw new Error(message);
     }
-    return data;
+
+    return response.status === 204 ? null : response.json();
 }
 
 export const listGoals = () => request('/api/goals');

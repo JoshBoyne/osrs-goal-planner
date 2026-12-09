@@ -2,9 +2,12 @@ import Badge from 'react-bootstrap/Badge';
 import Button from 'react-bootstrap/Button';
 import Card from 'react-bootstrap/Card';
 import { Link } from 'react-router-dom';
+import { useLoggedIn } from '../api/auth.js';
 import { describeGoal } from '../utils/describeGoal.js';
 
 export default function GoalCard({ goal, onDelete }) {
+    const loggedIn = useLoggedIn();
+
     return (
         <Card className="h-100 shadow-sm">
             <Card.Body>
@@ -28,12 +31,16 @@ export default function GoalCard({ goal, onDelete }) {
                         Progress
                     </Button>
                 )}
-                <Button as={Link} to={`/goals/${goal.id}/edit`} size="sm" variant="outline-primary">
-                    Edit
-                </Button>
-                <Button size="sm" variant="outline-danger" onClick={() => onDelete(goal)}>
-                    Delete
-                </Button>
+                {loggedIn && (
+                    <>
+                        <Button as={Link} to={`/goals/${goal.id}/edit`} size="sm" variant="outline-primary">
+                            Edit
+                        </Button>
+                        <Button size="sm" variant="outline-danger" onClick={() => onDelete(goal)}>
+                            Delete
+                        </Button>
+                    </>
+                )}
             </Card.Footer>
         </Card>
     );
