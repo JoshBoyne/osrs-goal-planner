@@ -23,6 +23,11 @@ export default function GoalCard({ goal, onDelete }) {
                 {goal.notes && <Card.Text>{goal.notes}</Card.Text>}
             </Card.Body>
             <Card.Footer className="bg-transparent d-flex gap-2">
+                {goal.type === 'SKILL' && (
+                    <Button as={Link} to={`/goals/${goal.id}`} size="sm" variant="primary">
+                        Progress
+                    </Button>
+                )}
                 <Button as={Link} to={`/goals/${goal.id}/edit`} size="sm" variant="outline-primary">
                     Edit
                 </Button>
