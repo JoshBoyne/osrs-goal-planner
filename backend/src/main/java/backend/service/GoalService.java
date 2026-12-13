@@ -114,4 +114,19 @@ public class GoalService {
             }
         }
     }
+
+    @Transactional(readOnly = true)
+    public List<GoalResponse> search(GoalType type, Boolean completed) {
+        List<Goal> goals;
+        if (type != null && completed != null) {
+            goals = repository.findByTypeAndCompleted(type, completed);
+        } else if (type != null) {
+            goals = repository.findByType(type);
+        } else if (completed != null) {
+            goals = repository.findByCompleted(completed);
+        } else {
+            return findAll();
+        }
+        return goals.stream().map(GoalResponse::from).toList();
+    }
 }
