@@ -38,7 +38,13 @@ async function request(path, options = {}) {
     return response.status === 204 ? null : response.json();
 }
 
-export const listGoals = () => request('/api/goals');
+export const listGoals = ({ type, completed } = {}) => {
+    const params = new URLSearchParams();
+    if (type) params.set('type', type);
+    if (completed !== undefined && completed !== '') params.set('completed', completed);
+    const query = params.toString();
+    return request(`/api/goals${query ? `?${query}` : ''}`);
+};
 
 export const getGoal = (id) => request(`/api/goals/${id}`);
 

@@ -11,6 +11,21 @@ function read() {
     }
 }
 
+//saves the head or removes it if given null
+//returns false if the browser blocks the storage
+function store(header) {
+    try {
+        if (header === null) {
+            sessionStorage.removeItem(KEY);
+        } else {
+            sessionStorage.setItem(KEY, header);
+        }
+    } catch {
+        return false;
+    }
+    return true;
+}
+
 function notify() {
     listeners.forEach((listener) => listener());
 }
@@ -43,22 +58,18 @@ export async function login(username, password) {
     } catch {
         throw new Error('Could not reach the server');
     }
+    if (response.status === 429) {
+        throw new Error('Too many attempts. Try again in a few minutes.');
+    }
     if (!response.ok) {
         throw new Error('Wrong username or password');
     }
 
-    try {
-        sessionStorage.setItem(KEY, header);
-    } catch {
-    }
+    store(header);
     notify();
 }
 
 export function logout() {
-    try {
-        sessionStorage.removeItem(KEY);
-    } catch {
-        //nothing to remove
-    }
+    store(null);
     notify();
 }

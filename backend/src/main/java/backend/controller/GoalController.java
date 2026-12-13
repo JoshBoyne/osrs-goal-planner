@@ -2,6 +2,7 @@ package backend.controller;
 
 import backend.dto.GoalRequest;
 import backend.dto.GoalResponse;
+import backend.entity.GoalType;
 import backend.service.GoalService;
 import com.osrsplanner.tools.SkillProgress;
 import jakarta.validation.Valid;
@@ -29,8 +30,9 @@ public class GoalController {
     }
 
     @GetMapping
-    public List<GoalResponse> list() {
-        return service.findAll();
+    public List<GoalResponse> list(@RequestParam(required = false) GoalType type,
+                                   @RequestParam(required = false) Boolean completed) {
+        return service.search(type, completed);
     }
 
     @GetMapping("/{id}")
