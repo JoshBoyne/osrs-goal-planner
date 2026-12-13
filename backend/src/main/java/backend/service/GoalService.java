@@ -16,9 +16,14 @@ import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Value;
+import backend.exception.GoalLimitReachedException;
 
 @Service
 public class GoalService {
+
+    @Value("${app.goals.max:200}")
+    private long maxGoals;
     private static final Set<String> SKILLS = Set.of(
             "attack", "defence", "strength", "hitpoints", "ranged", "prayer", "magic",
             "cooking", "woodcutting", "fletching", "fishing", "firemaking", "crafting",
@@ -45,6 +50,9 @@ public class GoalService {
 
     @Transactional
     public GoalResponse create(GoalRequest request) {
+        if (repository.count() >= maxGoals) {
+            throw new GoalLimitReachedException(maxGoals);
+        }
         Goal goal = new Goal();
         apply(goal, request);
         return GoalResponse.from(repository.save(goal));

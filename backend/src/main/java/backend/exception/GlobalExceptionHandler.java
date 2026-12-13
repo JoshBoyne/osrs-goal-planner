@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import backend.exception.GoalLimitReachedException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -29,6 +30,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HiscoresException.class)
     public ResponseEntity<Map<String, String>> handleHiscoresDown(HiscoresException ex) {
         return error(HttpStatus.BAD_GATEWAY, "The OSRS hiscores are unavailable right now");
+    }
+
+    @ExceptionHandler(GoalLimitReachedException.class)
+    public ResponseEntity<Map<String, String>> handleGoalLimit(GoalLimitReachedException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", ex.getMessage()));
     }
 
     private ResponseEntity<Map<String, String>> error(HttpStatus status, String message) {
