@@ -26,6 +26,15 @@ jobs:
           name: backend-jar
           path: backend/target/backend-0.0.1-SNAPSHOT.jar
 
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-reports
+          path: |
+            backend/target/site/jacoco
+            osrs-tools/target/site/jacoco
+
   deploy:
     needs: build-test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
