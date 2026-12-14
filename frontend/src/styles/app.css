@@ -1,0 +1,135 @@
+/* OSRS Goal Planner theme - layered on top of Bootstrap */
+
+:root {
+    --osrs-bg: #f3eee2;
+    --osrs-dark: #2b2118;
+    --osrs-gold: #e0a526;
+    --osrs-gold-dark: #9a6f0a;
+    --osrs-skill: #2f7d4f;
+    --osrs-item: #c8871a;
+
+    --bs-link-color: #8a5d00;
+    --bs-link-color-rgb: 138, 93, 0;
+    --bs-link-hover-color: #5e3f00;
+    --bs-link-hover-color-rgb: 94, 63, 0;
+}
+
+body {
+    background-color: var(--osrs-bg);
+}
+
+h1,
+h2,
+h3,
+.navbar-brand,
+.card-title {
+    font-family: Georgia, 'Times New Roman', serif;
+}
+
+/* Navigation bar */
+.app-navbar {
+    background-color: var(--osrs-dark);
+    border-bottom: 3px solid var(--osrs-gold);
+}
+
+.app-navbar .navbar-brand {
+    color: var(--osrs-gold);
+    letter-spacing: 0.04em;
+}
+
+.app-navbar .navbar-brand:hover {
+    color: #f5c551;
+}
+
+.app-navbar .nav-link.active {
+    color: var(--osrs-gold);
+}
+
+/* Buttons */
+.btn-primary {
+    --bs-btn-color: #2b2118;
+    --bs-btn-bg: var(--osrs-gold);
+    --bs-btn-border-color: var(--osrs-gold-dark);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--osrs-gold-dark);
+    --bs-btn-hover-border-color: var(--osrs-gold-dark);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #7d5a08;
+    --bs-btn-active-border-color: #7d5a08;
+    --bs-btn-disabled-color: #2b2118;
+    --bs-btn-disabled-bg: var(--osrs-gold);
+    --bs-btn-disabled-border-color: var(--osrs-gold);
+    --bs-btn-focus-shadow-rgb: 224, 165, 38;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--osrs-gold-dark);
+    --bs-btn-border-color: var(--osrs-gold-dark);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--osrs-gold-dark);
+    --bs-btn-hover-border-color: var(--osrs-gold-dark);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #7d5a08;
+    --bs-btn-active-border-color: #7d5a08;
+    --bs-btn-focus-shadow-rgb: 224, 165, 38;
+}
+
+/* Forms */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--osrs-gold);
+    box-shadow: 0 0 0 0.25rem rgba(224, 165, 38, 0.25);
+}
+
+/* Cards */
+.card {
+    border: 1px solid rgba(43, 33, 24, 0.14);
+}
+
+.goal-card {
+    border-left-width: 5px;
+    box-shadow: 0 1px 3px rgba(43, 33, 24, 0.12);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.goal-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(43, 33, 24, 0.18);
+}
+
+.goal-card--skill {
+    border-left-color: var(--osrs-skill);
+}
+
+.goal-card--item {
+    border-left-color: var(--osrs-item);
+}
+
+.type-badge {
+    letter-spacing: 0.05em;
+}
+
+.type-badge--skill {
+    background-color: var(--osrs-skill);
+    color: #ffffff;
+}
+
+.type-badge--item {
+    background-color: var(--osrs-item);
+    color: #ffffff;
+}
+
+/* Progress bar */
+.progress-xp .progress-bar {
+    background-color: var(--osrs-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .goal-card {
+        transition: none;
+    }
+
+    .goal-card:hover {
+        transform: none;
+    }
+}
