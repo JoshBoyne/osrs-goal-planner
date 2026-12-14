@@ -4,8 +4,9 @@ import Card from 'react-bootstrap/Card';
 import { Link } from 'react-router-dom';
 import { useLoggedIn } from '../api/auth.js';
 import { describeGoal } from '../utils/describeGoal.js';
+import GoalProgressMini from './GoalProgressMini.jsx';
 
-export default function GoalCard({ goal, onDelete }) {
+export default function GoalCard({ goal, onDelete, progress }) {
     const loggedIn = useLoggedIn();
     const kind = goal.type === 'SKILL' ? 'skill' : 'item';
 
@@ -23,6 +24,7 @@ export default function GoalCard({ goal, onDelete }) {
                     </Card.Subtitle>
                 )}
                 {goal.notes && <Card.Text>{goal.notes}</Card.Text>}
+                {progress && <GoalProgressMini progress={progress} />}
             </Card.Body>
             <Card.Footer className="bg-transparent d-flex gap-2">
                 {goal.type === 'SKILL' && (
