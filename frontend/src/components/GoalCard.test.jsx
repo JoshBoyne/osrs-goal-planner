@@ -90,4 +90,27 @@ describe('GoalCard', () => {
 
         expect(screen.getByText('Completed')).toBeInTheDocument();
     });
+
+    it('shows a mini progress summary when progress is provided', () => {
+        const progress = {
+            percentComplete: 50,
+            achieved: false,
+            currentLevel: 60,
+            targetLevel: 70,
+            hoursRemaining: 4,
+        };
+        render(
+            <MemoryRouter>
+                <GoalCard goal={skillGoal} onDelete={vi.fn()} progress={progress} />
+            </MemoryRouter>,
+        );
+
+        expect(screen.getByText(/Level 60 of 70/)).toBeInTheDocument();
+    });
+
+    it('shows no progress summary when none is provided', () => {
+        renderCard(skillGoal);
+
+        expect(screen.queryByText(/Level \d+ of \d+/)).not.toBeInTheDocument();
+    });
 });
