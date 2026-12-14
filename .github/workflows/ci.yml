@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
 
+env:
+  APP_URL: http://osrs-goal-planner-env.eba-83vxcqkc.us-east-1.elasticbeanstalk.com
+  FRONTEND_BUCKET: osrs-goal-planner-frontend
+  FRONTEND_URL: http://osrs-goal-planner-frontend.s3-website-us-east-1.amazonaws.com
+
 jobs:
   build-test:
     runs-on: ubuntu-latest
@@ -20,25 +25,69 @@ jobs:
       - name: Build and test
         run: mvn --batch-mode verify
 
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage-reports
+          path: |
+            backend/target/site/jacoco
+            osrs-tools/target/site/jacoco
+
       - name: Upload backend jar
         uses: actions/upload-artifact@v4
         with:
           name: backend-jar
           path: backend/target/backend-0.0.1-SNAPSHOT.jar
 
-      - name: Upload coverage reports
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test with coverage
+        run: npm run test:coverage
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_API_URL: ${{ env.APP_URL }}
+
+      - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: coverage-reports
-          path: |
-            backend/target/site/jacoco
-            osrs-tools/target/site/jacoco
+          name: frontend-coverage-report
+          path: frontend/coverage
+
+      - name: Upload front-end build
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
 
   deploy:
-    needs: build-test
+    needs: [build-test, frontend]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
     env:
       AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -47,14 +96,19 @@ jobs:
       EB_BUCKET: ${{ secrets.EB_BUCKET }}
       EB_APP: osrs-goal-planner
       EB_ENV: osrs-goal-planner-env
-      APP_URL: http://osrs-goal-planner-env.eba-83vxcqkc.us-east-1.elasticbeanstalk.com
     steps:
       - name: Download backend jar
         uses: actions/download-artifact@v4
         with:
           name: backend-jar
 
-      - name: Deploy to Elastic Beanstalk
+      - name: Download front-end build
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: dist
+
+      - name: Deploy backend to Elastic Beanstalk
         run: |
           VERSION="${GITHUB_SHA::8}-${GITHUB_RUN_NUMBER}"
           KEY="$EB_APP/$VERSION.jar"
@@ -73,8 +127,21 @@ jobs:
           aws elasticbeanstalk wait environment-updated \
             --environment-names "$EB_ENV"
 
-      - name: Smoke test
+      - name: Smoke test backend
         run: |
           curl --fail --silent --show-error \
             --retry 10 --retry-delay 15 --retry-connrefused \
             "$APP_URL/actuator/health"
+
+      - name: Publish front-end to S3
+        run: |
+          aws s3 sync dist "s3://$FRONTEND_BUCKET" --delete
+          aws s3 cp dist/index.html "s3://$FRONTEND_BUCKET/index.html" \
+            --cache-control "no-cache" --content-type "text/html"
+
+      - name: Smoke test front-end
+        run: |
+          curl --fail --silent --show-error \
+            --retry 5 --retry-delay 5 \
+            -o index.html "$FRONTEND_URL"
+          grep -q 'id="root"' index.html
