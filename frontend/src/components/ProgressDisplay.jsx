@@ -19,7 +19,7 @@ export default function ProgressDisplay({ progress }) {
             <ProgressBar
                 now={percent}
                 variant={progress.achieved ? 'success' : undefined}
-                className="mb-4"
+                className="mb-4 progress-xp"
                 style={{ height: '1.25rem' }}
                 aria-label="Progress towards goal"
             />

@@ -15,9 +15,11 @@ export default function AppNavbar() {
     }
 
     return (
-        <Navbar bg="dark" data-bs-theme="dark" expand="sm" className="mb-4">
+        <Navbar data-bs-theme="dark" expand="sm" className="app-navbar mb-4">
             <Container>
-                <Navbar.Brand as={NavLink} to="/">OSRS Goal Planner</Navbar.Brand>
+                <Navbar.Brand as={NavLink} to="/">
+                    <span aria-hidden="true">&#9876; </span>OSRS Goal Planner
+                </Navbar.Brand>
                 <Nav className="me-auto">
                     <Nav.Link as={NavLink} to="/" end>Goals</Nav.Link>
                     {loggedIn && <Nav.Link as={NavLink} to="/goals/new">New goal</Nav.Link>}

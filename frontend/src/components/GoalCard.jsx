@@ -7,14 +7,13 @@ import { describeGoal } from '../utils/describeGoal.js';
 
 export default function GoalCard({ goal, onDelete }) {
     const loggedIn = useLoggedIn();
+    const kind = goal.type === 'SKILL' ? 'skill' : 'item';
 
     return (
-        <Card className="h-100 shadow-sm">
+        <Card className={`goal-card goal-card--${kind} h-100`}>
             <Card.Body>
                 <div className="d-flex justify-content-between align-items-start mb-2">
-                    <Badge bg={goal.type === 'SKILL' ? 'primary' : 'warning'} text={goal.type === 'SKILL' ? undefined : 'dark'}>
-                        {goal.type}
-                    </Badge>
+                    <span className={`badge type-badge type-badge--${kind}`}>{goal.type}</span>
                     {goal.completed && <Badge bg="success">Completed</Badge>}
                 </div>
                 <Card.Title>{describeGoal(goal)}</Card.Title>
