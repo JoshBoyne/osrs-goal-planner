@@ -4,10 +4,13 @@ import Nav from 'react-bootstrap/Nav';
 import Navbar from 'react-bootstrap/Navbar';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { logout, useLoggedIn } from '../api/auth.js';
+import { useTheme } from '../utils/theme.js';
 
 export default function AppNavbar() {
     const loggedIn = useLoggedIn();
     const navigate = useNavigate();
+    const { theme, toggleTheme } = useTheme();
+    const dark = theme === 'dark';
 
     function handleLogout() {
         logout();
@@ -24,15 +27,25 @@ export default function AppNavbar() {
                     <Nav.Link as={NavLink} to="/" end>Goals</Nav.Link>
                     {loggedIn && <Nav.Link as={NavLink} to="/goals/new">New goal</Nav.Link>}
                 </Nav>
-                {loggedIn ? (
-                    <Button variant="outline-light" size="sm" onClick={handleLogout}>
-                        Log out
+                <div className="d-flex gap-2">
+                    <Button
+                        variant="outline-light"
+                        size="sm"
+                        onClick={toggleTheme}
+                        aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+                    >
+                        {dark ? 'Light' : 'Dark'}
                     </Button>
-                ) : (
-                    <Button as={NavLink} to="/login" variant="outline-light" size="sm">
-                        Admin login
-                    </Button>
-                )}
+                    {loggedIn ? (
+                        <Button variant="outline-light" size="sm" onClick={handleLogout}>
+                            Log out
+                        </Button>
+                    ) : (
+                        <Button as={NavLink} to="/login" variant="outline-light" size="sm">
+                            Admin login
+                        </Button>
+                    )}
+                </div>
             </Container>
         </Navbar>
     );
