@@ -133,3 +133,31 @@ h3,
         transform: none;
     }
 }
+
+/* Dark theme */
+[data-bs-theme='dark'] {
+    --osrs-bg: #1b1610;
+    --bs-link-color: #f0b93a;
+    --bs-link-color-rgb: 240, 185, 58;
+    --bs-link-hover-color: #ffd470;
+    --bs-link-hover-color-rgb: 255, 212, 112;
+}
+
+[data-bs-theme='dark'] .card {
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+[data-bs-theme='dark'] .goal-card:hover {
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+}
+
+[data-bs-theme='dark'] .btn-outline-primary {
+    --bs-btn-color: var(--osrs-gold);
+    --bs-btn-border-color: var(--osrs-gold);
+    --bs-btn-hover-color: #2b2118;
+    --bs-btn-hover-bg: var(--osrs-gold);
+    --bs-btn-hover-border-color: var(--osrs-gold);
+    --bs-btn-active-color: #2b2118;
+    --bs-btn-active-bg: #f0b93a;
+    --bs-btn-active-border-color: #f0b93a;
+}
