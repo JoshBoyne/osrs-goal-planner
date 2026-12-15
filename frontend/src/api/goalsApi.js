@@ -58,3 +58,10 @@ export const deleteGoal = (id) => request(`/api/goals/${id}`, { method: 'DELETE'
 
 export const getProgress = (id, player) =>
     request(`/api/goals/${id}/progress?player=${encodeURIComponent(player)}`);
+
+export const getCost = (id, gp) => {
+    const params = new URLSearchParams();
+    if (gp !== undefined && gp !== '' && gp !== null) params.set('gp', gp);
+    const query = params.toString();
+    return request(`/api/goals/${id}/cost${query ? `?${query}` : ''}`);
+};

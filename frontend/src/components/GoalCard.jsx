@@ -20,16 +20,20 @@ export default function GoalCard({ goal, onDelete, progress }) {
                 <Card.Title>{describeGoal(goal)}</Card.Title>
                 {goal.xpPerHour && (
                     <Card.Subtitle className="text-muted mb-2">
-                        {goal.xpPerHour.toLocaleString()} XP per hour
+                        {goal.xpPerHour.toLocaleString()} {goal.type === 'SKILL' ? 'XP' : 'GP'} per hour
                     </Card.Subtitle>
                 )}
                 {goal.notes && <Card.Text>{goal.notes}</Card.Text>}
                 {progress && <GoalProgressMini progress={progress} />}
             </Card.Body>
             <Card.Footer className="bg-transparent d-flex gap-2">
-                {goal.type === 'SKILL' && (
+                {goal.type === 'SKILL' ? (
                     <Button as={Link} to={`/goals/${goal.id}`} size="sm" variant="primary">
                         Progress
+                    </Button>
+                ) : (
+                    <Button as={Link} to={`/goals/${goal.id}`} size="sm" variant="primary">
+                        Cost
                     </Button>
                 )}
                 {loggedIn && (
